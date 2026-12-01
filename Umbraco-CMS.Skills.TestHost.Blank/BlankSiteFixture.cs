@@ -81,6 +81,13 @@ public class BlankSiteFixture
                 + $"{string.Join(", ", missing)}. Continuing; the content precondition tests report "
                 + "which skill declared them.");
         }
+
+        // TEMP EXPERIMENT — remove before commit.
+        if (int.TryParse(Environment.GetEnvironmentVariable("SKILLS_EXPERIMENT_DELAY_SECONDS"), out int delaySeconds))
+        {
+            TestContext.Progress.WriteLine($"EXPERIMENT: delaying {delaySeconds}s");
+            await Task.Delay(TimeSpan.FromSeconds(delaySeconds));
+        }
     }
 
     [OneTimeTearDown]
