@@ -36,17 +36,8 @@ public abstract class SkillSiteFactory<TEntryPoint> : WebApplicationFactory<TEnt
         {
             cfg.AddInMemoryCollection(new Dictionary<string, string?>
             {
-                // Cache=PRIVATE, not the Cache=Shared that Umbraco's installer writes. Umbraco's SQLite
-                // locking takes no real read lock: it relies on WAL snapshot isolation, so a reader never
-                // waits for a writer. Shared-cache mode replaces that with table-level locks between
-                // every connection in the process. Then a write transaction that is still open (a
-                // startup seeder's PublishBranch) and a read that is still open (the Delivery API
-                // index's ReindexDescendants on the background queue) block each other. Both get
-                // SQLITE_LOCKED, Umbraco's retry policy treats it as transient, and neither finishes.
-                // On a hosted runner that happened in about one boot in five: seeded content never
-                // reached the index and every DB-backed request failed after the 30 s busy timeout.
                 ["ConnectionStrings:umbracoDbDSN"] =
-                    $"Data Source=|DataDirectory|/{DatabaseFileName};Cache=Private;Foreign Keys=True;Pooling=True",
+                    $"Data Source=|DataDirectory|/{DatabaseFileName};Cache=Shared;Foreign Keys=True;Pooling=True",
                 ["ConnectionStrings:umbracoDbDSN_ProviderName"] = "Microsoft.Data.Sqlite",
                 ["Umbraco:CMS:Unattended:InstallUnattended"] = "true",
                 ["Umbraco:CMS:Unattended:UnattendedUserName"] = "Administrator",
