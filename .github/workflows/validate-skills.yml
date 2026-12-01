@@ -38,5 +38,18 @@ jobs:
           name: blank-${{ matrix.run }}-${{ job.status }}
           path: |
             Umbraco-CMS.Skills.Blank/umbraco/Logs/
-            TestResults/
+            TestResults/**/*.xml
           retention-days: 7
+      - name: Managed stacks from hang dump
+        if: failure()
+        run: |
+          dotnet tool install -g dotnet-dump
+          for d in $(find TestResults -name '*hangdump*.dmp'); do
+            ~/.dotnet/tools/dotnet-dump analyze "$d" -c "clrthreads" -c "syncblk" -c "clrstack -all" -c "exit" > "$d.stacks.txt" 2>&1 || true
+            rm -f "$d"
+          done
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stacks-${{ matrix.run }}
+          path: TestResults/**/*.stacks.txt
